@@ -4,6 +4,8 @@ package hu.bme.mit.ftsrg.hypernate.registry;
 import com.jcabi.aspects.Loggable;
 import hu.bme.mit.ftsrg.hypernate.annotations.AttributeInfo;
 import hu.bme.mit.ftsrg.hypernate.annotations.PrimaryKey;
+import hu.bme.mit.ftsrg.hypernate.query.QueryBuilder;
+import hu.bme.mit.ftsrg.hypernate.query.QueryExecutor;
 import hu.bme.mit.ftsrg.hypernate.util.JSON;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
@@ -29,6 +31,30 @@ public class Registry {
 
   public Registry(final ChaincodeStub stub) {
     this.stub = stub;
+  }
+
+  /**
+   * Start building a rich query for the given entity type.
+   *
+   * <p>Returns a fluent {@link QueryBuilder} that can be used to construct and execute CouchDB
+   * Mango-style queries against the Fabric ledger.
+   *
+   * <p>Example usage:
+   *
+   * <pre>{@code
+   * List<Asset> blueAssets = registry.query(Asset.class)
+   *     .where("color").is("blue")
+   *     .and("size").greaterThan(10)
+   *     .limit(10)
+   *     .execute();
+   * }</pre>
+   *
+   * @param clazz the entity class to query
+   * @param <T> the entity type
+   * @return a new {@link QueryBuilder} for fluent query construction
+   */
+  public <T> QueryBuilder<T> query(final Class<T> clazz) {
+    return new QueryBuilder<>(clazz, new QueryExecutor(stub));
   }
 
   /**
